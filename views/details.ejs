@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><%= team.name %> | Full Team Dossier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-content">
+            <a href="/" class="logo">Matchday Scout</a>
+            <nav class="nav-links">
+                <a href="/">&larr; Back to My Teams</a>
+                <a href="/compare">Compare 2 Teams</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <% if (team.banner) { %>
+            <img src="<%= team.banner %>" alt="<%= team.name %> banner" class="club-banner">
+        <% } %>
+
+        <section class="panel detail-header">
+            <% if (team.badge) { %>
+                <img src="<%= team.badge %>" alt="<%= team.name %>" class="detail-badge">
+            <% } %>
+            <div style="flex: 1;">
+                <h1><%= team.name %></h1>
+                <span class="pill sport-pill"><%= team.sport %></span>
+                <span class="pill"><%= team.country %></span>
+                <span class="pill priority-pill"><%= team.priority %></span>
+                <span class="pill"><%= team.tacticalTag %></span>
+                <p class="small-meta" style="margin-top: 10px;">
+                    <strong>Competitions:</strong> <%= [team.league, team.league2, team.league3].filter(Boolean).join(" • ") %>
+                </p>
+                <p class="small-meta">
+                    <strong>Stadium / Arena:</strong> <%= team.stadium %> (Capacity: <%= team.stadiumCapacity %>) | <strong>Founded:</strong> <%= team.formedYear %>
+                </p>
+            </div>
+            <% if (team.jersey) { %>
+                <img src="<%= team.jersey %>" alt="Official Kit" class="jersey-img">
+            <% } %>
+        </section>
+
+        <!-- BILAN GLOBAL + TOUS LES MATCHS TOUTES COMPÉTITIONS CONFONDUES -->
+        <section class="panel">
+            <div class="section-header">
+                <div>
+                    <h2>All Played Matches Across Competitions (<%= recentMatches.length %>)</h2>
+                    <p class="subtitle">Combined results from domestic league, national cups, and continental tournaments.</p>
+                </div>
+                <div class="record-pills">
+                    <span class="win-pill"><%= record.wins %> Wins</span>
+                    <span class="draw-pill"><%= record.draws %> Draws</span>
+                    <span class="loss-pill"><%= record.losses %> Losses</span>
+                </div>
+            </div>
+
+            <% if (recentMatches.length === 0) { %>
+                <p class="empty-msg">No finished matches returned for this team's current leagues.</p>
+            <% } else { %>
+                <div class="matches-list">
+                    <% recentMatches.forEach(m => {
+                        const hScore = parseInt(m.intHomeScore, 10);
+                        const aScore = parseInt(m.intAwayScore, 10);
+                        const isHome = m.idHomeTeam === team.apiTeamId || m.strHomeTeam.toLowerCase() === team.name.toLowerCase();
+                        let badgeTxt = "D";
+                        let badgeCls = "draw-badge";
+                        if (!isNaN(hScore) && !isNaN(aScore) && hScore !== aScore) {
+                            const won = (isHome && hScore > aScore) || (!isHome && aScore > hScore);
+                            badgeTxt = won ? "W" : "L";
+                            badgeCls = won ? "win-badge" : "loss-badge";
+                        }
+                    %>
+                        <div class="match-row">
+                            <span class="result-indicator <%= badgeCls %>"><%= badgeTxt %></span>
+                            <span class="match-date"><%= m.dateEvent %></span>
+                            <span class="team-side right"><%= m.strHomeTeam %></span>
+                            <span class="score-pill"><%= m.intHomeScore %> - <%= m.intAwayScore %></span>
+                            <span class="team-side left"><%= m.strAwayTeam %></span>
+                            <span class="comp-tag"><%= m.strLeague %></span>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } %>
+        </section>
+
+        <!-- MISE À JOUR DE L'ANALYSE -->
+        <section class="panel">
+            <h2>Update My Scouting Report</h2>
+            <form action="/update/<%= team._id %>" method="POST" class="update-form">
+                <div class="mini-row">
+                    <select name="priority">
+                        <option value="Title Contender" <%= team.priority === 'Title Contender' ? 'selected' : '' %>>Title Contender</option>
+                        <option value="Playoff / UCL Spot" <%= team.priority === 'Playoff / UCL Spot' ? 'selected' : '' %>>Playoff / UCL Spot</option>
+                        <option value="Hot Form" <%= team.priority === 'Hot Form' ? 'selected' : '' %>>Hot Form</option>
+                        <option value="Underdog Watch" <%= team.priority === 'Underdog Watch' ? 'selected' : '' %>>Underdog Watch</option>
+                    </select>
+
+                    <select name="tacticalTag">
+                        <option value="High-Scoring Attack" <%= team.tacticalTag === 'High-Scoring Attack' ? 'selected' : '' %>>High-Scoring Attack</option>
+                        <option value="Strong Home Fortress" <%= team.tacticalTag === 'Strong Home Fortress' ? 'selected' : '' %>>Strong Home Fortress</option>
+                        <option value="Solid Defense" <%= team.tacticalTag === 'Solid Defense' ? 'selected' : '' %>>Solid Defense</option>
+                        <option value="Inconsistent Form" <%= team.tacticalTag === 'Inconsistent Form' ? 'selected' : '' %>>Inconsistent Form</option>
+                    </select>
+                </div>
+                <input type="text" name="userNote" value="<%= team.userNote %>" required>
+                <button type="submit">Save Changes</button>
+            </form>
+        </section>
+
+        <!-- HISTORIQUE COMPLET DU CLUB -->
+        <section class="panel">
+            <h2>Club History & Biography</h2>
+            <p class="history-text"><%= team.description %></p>
+        </section>
+    </main>
+</body>
+</html>

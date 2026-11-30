@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Head-to-Head Comparator | Matchday Scout</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-content">
+            <a href="/" class="logo">Matchday Scout</a>
+            <nav class="nav-links">
+                <a href="/">My Teams</a>
+                <a href="/compare" class="active">Compare 2 Teams</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="panel">
+            <h2>Head-to-Head Confrontations & Performance Comparison</h2>
+            <p class="subtitle">Compare direct clashes, recent form records, and club profiles side by side.</p>
+
+            <% if (allTeams.length < 2) { %>
+                <p class="empty-msg">Save at least 2 teams on the home page first. <a href="/">Go back</a>.</p>
+            <% } else { %>
+                <form action="/compare" method="GET" class="compare-selector">
+                    <div>
+                        <label><strong>Team 1</strong></label>
+                        <select name="team1Id">
+                            <% allTeams.forEach(t => { %>
+                                <option value="<%= t._id %>" <%= team1 && team1._id.equals(t._id) ? 'selected' : '' %>>
+                                    <%= t.name %> (<%= t.sport %> - <%= t.country %>)
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <div class="vs-text">VS</div>
+
+                    <div>
+                        <label><strong>Team 2</strong></label>
+                        <select name="team2Id">
+                            <% allTeams.forEach(t => { %>
+                                <option value="<%= t._id %>" <%= team2 && team2._id.equals(t._id) ? 'selected' : '' %>>
+                                    <%= t.name %> (<%= t.sport %> - <%= t.country %>)
+                                </option>
+                            <% }) %>
+                        </select>
+                    </div>
+
+                    <button type="submit">Compare Now</button>
+                </form>
+
+                <% if (team1 && team2) { %>
+                    <!-- TABLEAU DE SCORE DES AFFRONTEMENTS DIRECTS -->
+                    <div class="h2h-scoreboard">
+                        <div class="h2h-team">
+                            <% if (team1.badge) { %><img src="<%= team1.badge %>" alt=""><% } %>
+                            <strong><%= team1.name %></strong>
+                            <span class="big-num"><%= stats.team1Wins %></span>
+                            <span class="small-meta">Direct Wins (<%= stats.team1Goals %> pts/goals)</span>
+                        </div>
+
+                        <div class="h2h-draws">
+                            <span class="big-num"><%= stats.draws %></span>
+                            <span class="small-meta">Draws</span>
+                        </div>
+
+                        <div class="h2h-team">
+                            <% if (team2.badge) { %><img src="<%= team2.badge %>" alt=""><% } %>
+                            <strong><%= team2.name %></strong>
+                            <span class="big-num"><%= stats.team2Wins %></span>
+                            <span class="small-meta">Direct Wins (<%= stats.team2Goals %> pts/goals)</span>
+                        </div>
+                    </div>
+
+                    <!-- LISTE DES MATCHS DIRECTS -->
+                    <h3>Direct Matches Between Both Teams (<%= h2hMatches.length %>)</h3>
+                    <% if (h2hMatches.length === 0) { %>
+                        <p class="small-meta" style="margin-bottom: 24px;">
+                            No recent direct clash returned by the free API tier between <strong><%= team1.name %></strong> and <strong><%= team2.name %></strong> (note: the free API key only exposes limited historical fixtures for US leagues). See their full form comparison below:
+                        </p>
+                    <% } else { %>
+                        <div class="matches-list" style="margin-bottom: 28px;">
+                            <% h2hMatches.forEach(m => { %>
+                                <div class="match-row">
+                                    <span class="match-date"><%= m.dateEvent %></span>
+                                    <span class="team-side right"><%= m.strHomeTeam %></span>
+                                    <span class="score-pill"><%= m.intHomeScore %> - <%= m.intAwayScore %></span>
+                                    <span class="team-side left"><%= m.strAwayTeam %></span>
+                                    <span class="comp-tag"><%= m.strLeague %></span>
+                                </div>
+                            <% }) %>
+                        </div>
+                    <% } %>
+
+                    <!-- COMPARAISON DE FORME & FICHE TECHNIQUE -->
+                    <h3>Season Form & Club Comparison</h3>
+                    <div class="compare-grid">
+                        <div class="compare-col">
+                            <h4><%= team1.name %></h4>
+                            <p><strong>Tracked Matches:</strong> <%= team1Form.played %> (<%= team1Form.wins %>W - <%= team1Form.draws %>D - <%= team1Form.losses %>L)</p>
+                            <p><strong>Scored / Conceded:</strong> <%= team1Form.scored %> / <%= team1Form.conceded %></p>
+                            <p><strong>Sport & Country:</strong> <%= team1.sport %> (<%= team1.country %>)</p>
+                            <p><strong>League:</strong> <%= team1.league %></p>
+                            <p><strong>Stadium:</strong> <%= team1.stadium %> (<%= team1.stadiumCapacity %>)</p>
+                            <p><strong>Founded:</strong> <%= team1.formedYear %></p>
+                            <p><strong>Status:</strong> <span class="pill priority-pill"><%= team1.priority %></span></p>
+                            <p><strong>Tactical Style:</strong> <%= team1.tacticalTag %></p>
+                            <div class="note-box">"<%= team1.userNote %>"</div>
+                        </div>
+
+                        <div class="compare-col">
+                            <h4><%= team2.name %></h4>
+                            <p><strong>Tracked Matches:</strong> <%= team2Form.played %> (<%= team2Form.wins %>W - <%= team2Form.draws %>D - <%= team2Form.losses %>L)</p>
+                            <p><strong>Scored / Conceded:</strong> <%= team2Form.scored %> / <%= team2Form.conceded %></p>
+                            <p><strong>Sport & Country:</strong> <%= team2.sport %> (<%= team2.country %>)</p>
+                            <p><strong>League:</strong> <%= team2.league %></p>
+                            <p><strong>Stadium:</strong> <%= team2.stadium %> (<%= team2.stadiumCapacity %>)</p>
+                            <p><strong>Founded:</strong> <%= team2.formedYear %></p>
+                            <p><strong>Status:</strong> <span class="pill priority-pill"><%= team2.priority %></span></p>
+                            <p><strong>Tactical Style:</strong> <%= team2.tacticalTag %></p>
+                            <div class="note-box">"<%= team2.userNote %>"</div>
+                        </div>
+                    </div>
+                <% } %>
+            <% } %>
+        </section>
+    </main>
+</body>
+</html>

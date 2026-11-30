@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Matchday Scout | Multi-Sport Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-content">
+            <a href="/" class="logo">Matchday Scout</a>
+            <nav class="nav-links">
+                <a href="/" class="active">My Teams (<%= totalCount %>)</a>
+                <a href="/compare">Compare 2 Teams</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ÉTAPE 1 : RECHERCHER UNE ÉQUIPE -->
+        <section class="panel">
+            <h2>1. Find Any Team (Football, Basketball, NFL, Baseball, Hockey, Rugby)</h2>
+            <p class="subtitle">Type any name (e.g. "Barca", "Bayern", "Lakers", "Chiefs", "Yankees"). Top 25 sports countries are listed first, followed by all countries A–Z.</p>
+
+            <form action="/search" method="GET" class="search-grid">
+                <input type="text" name="q" value="<%= searchMeta.q %>" placeholder="Team name (e.g. Real Madrid, Lakers, Chiefs)" required>
+
+                <select name="sport">
+                    <option value="ALL">All Sports</option>
+                    <% sportsList.forEach(s => { %>
+                        <option value="<%= s.value %>" <%= searchMeta.sport === s.value ? 'selected' : '' %>><%= s.label %></option>
+                    <% }) %>
+                </select>
+
+                <select name="country">
+                    <option value="">All Countries</option>
+                    <optgroup label="Top 25 Sports Countries">
+                        <% topCountries.forEach(c => { %>
+                            <option value="<%= c %>" <%= searchMeta.country === c ? 'selected' : '' %>><%= c %></option>
+                        <% }) %>
+                    </optgroup>
+                    <optgroup label="All Countries (A–Z)">
+                        <% allWorldCountries.forEach(c => { %>
+                            <option value="<%= c %>" <%= searchMeta.country === c ? 'selected' : '' %>><%= c %></option>
+                        <% }) %>
+                    </optgroup>
+                </select>
+
+                <button type="submit">Search</button>
+            </form>
+
+            <% if (message) { %>
+                <div class="info-banner"><%= message %></div>
+            <% } %>
+
+            <% const listToShow = searchResults.length > 0 ? searchResults : suggestions; %>
+            <% if (listToShow.length > 0) { %>
+                <div class="results-box">
+                    <div class="results-header">
+                        <h3>Select the exact team to save (<%= listToShow.length %> found):</h3>
+                        <a href="/" class="reset-link">Clear Results</a>
+                    </div>
+
+                    <div class="cards-grid">
+                        <% listToShow.forEach(item => { const club = item.team; %>
+                            <div class="result-card">
+                                <div class="card-top">
+                                    <% if (club.strBadge) { %>
+                                        <img src="<%= club.strBadge %>" alt="<%= club.strTeam %>">
+                                    <% } %>
+                                    <div>
+                                        <strong><%= club.strTeam %></strong>
+                                        <span class="match-score"><%= item.similarity %>% match</span>
+                                        <div class="tags-row">
+                                            <span class="pill sport-pill"><%= club.strSport %></span>
+                                            <span class="pill"><%= club.strCountry %></span>
+                                        </div>
+                                        <div class="small-meta"><%= club.strLeague %></div>
+                                        <div class="small-meta">Stadium: <%= club.strStadium || 'N/A' %> (<%= club.intStadiumCapacity || 'N/A' %>)</div>
+                                    </div>
+                                </div>
+
+                                <form action="/add" method="POST" class="save-form">
+                                    <input type="hidden" name="apiTeamId" value="<%= club.idTeam %>">
+                                    <input type="hidden" name="name" value="<%= club.strTeam %>">
+                                    <input type="hidden" name="sport" value="<%= club.strSport %>">
+                                    <input type="hidden" name="league" value="<%= club.strLeague %>">
+                                    <input type="hidden" name="league2" value="<%= club.strLeague2 %>">
+                                    <input type="hidden" name="league3" value="<%= club.strLeague3 %>">
+                                    <input type="hidden" name="idLeague" value="<%= club.idLeague %>">
+                                    <input type="hidden" name="idLeague2" value="<%= club.idLeague2 %>">
+                                    <input type="hidden" name="idLeague3" value="<%= club.idLeague3 %>">
+                                    <input type="hidden" name="stadium" value="<%= club.strStadium %>">
+                                    <input type="hidden" name="stadiumCapacity" value="<%= club.intStadiumCapacity %>">
+                                    <input type="hidden" name="formedYear" value="<%= club.intFormedYear %>">
+                                    <input type="hidden" name="country" value="<%= club.strCountry %>">
+                                    <input type="hidden" name="badge" value="<%= club.strBadge %>">
+                                    <input type="hidden" name="banner" value="<%= club.strBanner %>">
+                                    <input type="hidden" name="jersey" value="<%= club.strEquipment %>">
+                                    <input type="hidden" name="description" value="<%= club.strDescriptionEN %>">
+
+                                    <div class="mini-row">
+                                        <select name="priority">
+                                            <option value="Title Contender">Title Contender</option>
+                                            <option value="Playoff / UCL Spot">Playoff / UCL Spot</option>
+                                            <option value="Hot Form">Hot Form</option>
+                                            <option value="Underdog Watch">Underdog Watch</option>
+                                        </select>
+
+                                        <select name="tacticalTag">
+                                            <option value="High-Scoring Attack">High-Scoring Attack</option>
+                                            <option value="Strong Home Fortress">Strong Home Fortress</option>
+                                            <option value="Solid Defense">Solid Defense</option>
+                                            <option value="Inconsistent Form">Inconsistent Form</option>
+                                        </select>
+                                    </div>
+
+                                    <input type="text" name="userNote" placeholder="Your matchday note or prediction...">
+                                    <button type="submit" class="save-btn">+ Save Team</button>
+                                </form>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            <% } %>
+        </section>
+
+        <!-- ÉTAPE 2 : MES ÉQUIPES SAUVEGARDÉES -->
+        <section class="panel">
+            <div class="section-header">
+                <h2>2. My Saved Teams (<%= teams.length %>)</h2>
+                <a href="/compare" class="compare-cta">Compare 2 Teams Head-to-Head &rarr;</a>
+            </div>
+
+            <form action="/" method="GET" class="filter-bar">
+                <select name="sport">
+                    <option value="ALL">All Sports</option>
+                    <% sportsList.forEach(s => { %>
+                        <option value="<%= s.value %>" <%= selectedFilters.sport === s.value ? 'selected' : '' %>><%= s.label %></option>
+                    <% }) %>
+                </select>
+
+                <select name="country">
+                    <option value="ALL">All Countries</option>
+                    <optgroup label="Top 25 Sports Countries">
+                        <% topCountries.forEach(c => { %>
+                            <option value="<%= c %>" <%= selectedFilters.country === c ? 'selected' : '' %>><%= c %></option>
+                        <% }) %>
+                    </optgroup>
+                    <optgroup label="All Countries (A–Z)">
+                        <% allWorldCountries.forEach(c => { %>
+                            <option value="<%= c %>" <%= selectedFilters.country === c ? 'selected' : '' %>><%= c %></option>
+                        <% }) %>
+                    </optgroup>
+                </select>
+
+                <select name="priority">
+                    <option value="ALL">All Statuses</option>
+                    <option value="Title Contender" <%= selectedFilters.priority === 'Title Contender' ? 'selected' : '' %>>Title Contender</option>
+                    <option value="Playoff / UCL Spot" <%= selectedFilters.priority === 'Playoff / UCL Spot' ? 'selected' : '' %>>Playoff / UCL Spot</option>
+                    <option value="Hot Form" <%= selectedFilters.priority === 'Hot Form' ? 'selected' : '' %>>Hot Form</option>
+                    <option value="Underdog Watch" <%= selectedFilters.priority === 'Underdog Watch' ? 'selected' : '' %>>Underdog Watch</option>
+                </select>
+
+                <button type="submit" class="secondary-btn">Filter</button>
+                <a href="/" class="reset-link">Show All</a>
+            </form>
+
+            <% if (teams.length === 0) { %>
+                <p class="empty-msg">No saved teams match your filter yet. Search for any team above!</p>
+            <% } %>
+
+            <div class="cards-grid">
+                <% teams.forEach(team => { %>
+                    <div class="team-card">
+                        <div>
+                            <div class="card-top">
+                                <% if (team.badge) { %>
+                                    <img src="<%= team.badge %>" alt="<%= team.name %>">
+                                <% } %>
+                                <div>
+                                    <h3><a href="/team/<%= team._id %>"><%= team.name %></a></h3>
+                                    <span class="pill sport-pill"><%= team.sport %></span>
+                                    <span class="pill"><%= team.country %></span>
+                                    <span class="pill priority-pill"><%= team.priority %></span>
+                                </div>
+                            </div>
+                            <p class="small-meta"><strong>League:</strong> <%= team.league %></p>
+                            <p class="small-meta"><strong>Stadium:</strong> <%= team.stadium %> (<%= team.stadiumCapacity %>)</p>
+                            <p class="small-meta"><strong>Founded:</strong> <%= team.formedYear %> | <strong>Style:</strong> <%= team.tacticalTag %></p>
+                            <div class="note-box">"<%= team.userNote %>"</div>
+                        </div>
+
+                        <div class="card-actions">
+                            <a href="/team/<%= team._id %>" class="details-btn">Dossier & All Matches &rarr;</a>
+                            <form action="/delete/<%= team._id %>" method="POST">
+                                <button type="submit" class="delete-btn">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
