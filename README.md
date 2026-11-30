@@ -6,4 +6,4 @@
 - YouTube Video Demo Link: (...)
 - APIs Information: [TheSportsDB API](https://www.thesportsdb.com/api.php)
 - Contact Email: nguebouevan01@gmail.com
-- Deployed App Link: [Live Application on Render](...)
+- Deployed App Link: [Live Application on Render](https://sportstracker-tbox.onrender.com/)
