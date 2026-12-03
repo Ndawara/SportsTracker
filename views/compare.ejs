@@ -56,7 +56,6 @@
                 </form>
 
                 <% if (team1 && team2) { %>
-                    <!-- TABLEAU DE SCORE DES AFFRONTEMENTS DIRECTS -->
                     <div class="h2h-scoreboard">
                         <div class="h2h-team">
                             <% if (team1.badge) { %><img src="<%= team1.badge %>" alt=""><% } %>
@@ -78,7 +77,6 @@
                         </div>
                     </div>
 
-                    <!-- LISTE DES MATCHS DIRECTS -->
                     <h3>Direct Matches Between Both Teams (<%= h2hMatches.length %>)</h3>
                     <% if (h2hMatches.length === 0) { %>
                         <p class="small-meta" style="margin-bottom: 24px;">
@@ -98,7 +96,6 @@
                         </div>
                     <% } %>
 
-                    <!-- COMPARAISON DE FORME & FICHE TECHNIQUE -->
                     <h3>Season Form & Club Comparison</h3>
                     <div class="compare-grid">
                         <div class="compare-col">
