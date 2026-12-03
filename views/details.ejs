@@ -46,7 +46,6 @@
             <% } %>
         </section>
 
-        <!-- BILAN GLOBAL + TOUS LES MATCHS TOUTES COMPÉTITIONS CONFONDUES -->
         <section class="panel">
             <div class="section-header">
                 <div>
@@ -89,7 +88,6 @@
             <% } %>
         </section>
 
-        <!-- MISE À JOUR DE L'ANALYSE -->
         <section class="panel">
             <h2>Update My Scouting Report</h2>
             <form action="/update/<%= team._id %>" method="POST" class="update-form">
@@ -113,7 +111,6 @@
             </form>
         </section>
 
-        <!-- HISTORIQUE COMPLET DU CLUB -->
         <section class="panel">
             <h2>Club History & Biography</h2>
             <p class="history-text"><%= team.description %></p>
