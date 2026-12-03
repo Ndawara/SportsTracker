@@ -4,7 +4,7 @@ const Team = require("../models/Team");
 
 const API_KEY = process.env.SPORTS_API_KEY || "123";
 
-// Cache mémoire uniquement pour les réponses NON VIDES
+// Memory cache
 const apiCache = new Map();
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -27,7 +27,7 @@ async function fetchSafeJson(url) {
         throw new Error(`RATE_LIMIT: ${rawText.slice(0, 60)}`);
     }
 
-    // Ne mettre en cache QUE si la réponse contient réellement des données
+    // if cache has data
     const hasData =
         (Array.isArray(data.teams) && data.teams.length > 0) ||
         (Array.isArray(data.events) && data.events.length > 0) ||
@@ -164,18 +164,17 @@ function getSimilarity(query, target) {
     return (2 * matches) / (qBigrams.size + tBigrams.size);
 }
 
-// Bon format de saison selon le sport (NBA/NHL/Soccer = AAAA-AAAA, MLB = AAAA)
+// Format 
 function getSeasonsForSport(sport) {
     if (sport === "Baseball") return ["2026", "2025"];
     if (sport === "American Football") return ["2026", "2025", "2026-2027"];
     return ["2026-2027", "2025-2026"];
 }
 
-// Synchronise et sauvegarde les matchs de l'équipe dans MongoDB pour qu'ils ne retombent jamais à 0
 async function syncAndGetTeamMatches(team) {
     const matchesMap = new Map();
 
-    // 1. Charger d'abord l'historique déjà sauvegardé dans MongoDB
+    // history load
     if (Array.isArray(team.matches)) {
         for (const m of team.matches) {
             if (m.idEvent) matchesMap.set(m.idEvent, m);
@@ -198,7 +197,6 @@ async function syncAndGetTeamMatches(team) {
         });
     };
 
-    // 2. Récupérer le dernier match officiel via eventslast.php
     try {
         const lastUrl = `https://www.thesportsdb.com/api/v1/json/${API_KEY}/eventslast.php?id=${team.apiTeamId}`;
         const lastData = await fetchSafeJson(lastUrl);
@@ -209,7 +207,6 @@ async function syncAndGetTeamMatches(team) {
         console.warn("eventslast info:", e.message);
     }
 
-    // 3. Récupérer les matchs par nom d'équipe toutes compétitions confondues (avec underscores)
     try {
         const underscoredName = team.name.trim().replace(/\s+/g, "_");
         const searchEvUrl = `https://www.thesportsdb.com/api/v1/json/${API_KEY}/searchevents.php?e=${encodeURIComponent(underscoredName)}`;
@@ -230,7 +227,7 @@ async function syncAndGetTeamMatches(team) {
         console.warn("searchevents info:", e.message);
     }
 
-    // 4. Récupérer les matchs de saison sur la ligue principale
+    //  Retrieve matches by team
     if (team.idLeague) {
         const seasons = getSeasonsForSport(team.sport);
         for (const season of seasons) {
@@ -257,7 +254,7 @@ async function syncAndGetTeamMatches(team) {
     const sortedMatches = Array.from(matchesMap.values())
         .sort((a, b) => new Date(b.dateEvent) - new Date(a.dateEvent));
 
-    // Sauvegarder en base si de nouveaux matchs ont été trouvés
+    // Saves in database
     if (sortedMatches.length > (team.matches ? team.matches.length : 0)) {
         team.matches = sortedMatches;
         await team.save();
@@ -266,7 +263,7 @@ async function syncAndGetTeamMatches(team) {
     return sortedMatches;
 }
 
-// Calcule le bilan (Victoires, Nuls, Défaites, Points/Buts) d'une liste de matchs
+// win, draw, loss
 function computeTeamForm(team, matches) {
     let stats = { played: 0, wins: 0, draws: 0, losses: 0, scored: 0, conceded: 0 };
     for (const m of matches) {
@@ -293,7 +290,7 @@ function computeTeamForm(team, matches) {
     return stats;
 }
 
-// 1. Page principale
+// firt page
 router.get("/", async (req, res) => {
     const { sport, country, priority } = req.query;
 
@@ -335,7 +332,7 @@ router.get("/", async (req, res) => {
     }
 });
 
-// 2. Recherche multi-sports intelligente
+// search
 router.get("/search", async (req, res) => {
     const { q, sport, country } = req.query;
 
@@ -423,7 +420,7 @@ router.get("/search", async (req, res) => {
     }
 });
 
-// 3. Sauvegarder le club dans MongoDB + pré-charger ses matchs
+//  Saves in mongodb
 router.post("/add", async (req, res) => {
     const {
         apiTeamId, name, sport, league, league2, league3,
@@ -466,7 +463,6 @@ router.post("/add", async (req, res) => {
             await teamDoc.save();
         }
 
-        // Synchroniser immédiatement les matchs de l'équipe dans MongoDB
         await syncAndGetTeamMatches(teamDoc);
         res.redirect("/");
     } catch (err) {
@@ -475,7 +471,6 @@ router.post("/add", async (req, res) => {
     }
 });
 
-// 4. Fiche détaillée : Informations complètes + matchs synchronisés
 router.get("/team/:id", async (req, res) => {
     try {
         const team = await Team.findById(req.params.id);
@@ -491,7 +486,7 @@ router.get("/team/:id", async (req, res) => {
     }
 });
 
-// 5. Comparateur Face-à-Face : Confrontations directes (dans les 2 sens) + Comparaison de forme
+// Face to face comparator
 router.get("/compare", async (req, res) => {
     const { team1Id, team2Id } = req.query;
 
@@ -517,7 +512,6 @@ router.get("/compare", async (req, res) => {
             if (!team1._id.equals(team2._id)) {
                 const h2hMap = new Map();
 
-                // A. Chercher dans les matchs synchronisés des 2 équipes
                 for (const m of [...t1Matches, ...t2Matches]) {
                     const involvesT1 = m.idHomeTeam === team1.apiTeamId || m.idAwayTeam === team1.apiTeamId ||
                         normalizeText(m.strHomeTeam).includes(normalizeText(team1.name)) ||
@@ -531,7 +525,6 @@ router.get("/compare", async (req, res) => {
                     }
                 }
 
-                // B. Chercher directement via searchevents.php avec underscores dans LES DEUX SENS
                 const t1Slug = team1.name.trim().replace(/\s+/g, "_");
                 const t2Slug = team2.name.trim().replace(/\s+/g, "_");
                 const vsQueries = [`${t1Slug}_vs_${t2Slug}`, `${t2Slug}_vs_${t1Slug}`];
@@ -591,7 +584,7 @@ router.get("/compare", async (req, res) => {
     }
 });
 
-// 6. Mettre à jour la note
+// put update
 router.post("/update/:id", async (req, res) => {
     const { priority, tacticalTag, userNote } = req.body;
     try {
@@ -603,7 +596,7 @@ router.post("/update/:id", async (req, res) => {
     }
 });
 
-// 7. Supprimer une équipe
+// delete one team
 router.post("/delete/:id", async (req, res) => {
     try {
         await Team.findByIdAndDelete(req.params.id);
