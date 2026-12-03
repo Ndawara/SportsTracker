@@ -45,6 +45,7 @@ body {
     color: #ffffff;
 }
 
+/* Main layout , panels */
 .container {
     max-width: 1050px;
     margin: 0 auto 50px auto;
@@ -76,6 +77,7 @@ h2 {
     margin-bottom: 16px;
 }
 
+/* Search inputs, filter bars */
 .search-grid {
     display: grid;
     grid-template-columns: 2fr 1.2fr 1.2fr auto;
@@ -104,6 +106,7 @@ input[type="text"], select {
     flex: 1;
 }
 
+/* Action buttons */
 button {
     background-color: #0284c7;
     color: #ffffff;
@@ -140,6 +143,7 @@ button:hover {
     padding: 6px 12px;
 }
 
+/* Fallback  */
 .info-banner {
     background-color: #fef3c7;
     color: #92400e;
@@ -150,6 +154,7 @@ button:hover {
     font-weight: 600;
 }
 
+/* Search results ,saved watchlist cards */
 .results-box {
     margin-top: 20px;
     padding-top: 16px;
@@ -212,6 +217,7 @@ button:hover {
     margin-top: 10px;
 }
 
+/* Badges, tags & notes */
 .pill {
     display: inline-block;
     background-color: #e0f2fe;
@@ -264,6 +270,7 @@ button:hover {
     text-decoration: none;
 }
 
+/* Team dossier, match history list */
 .detail-header {
     display: flex;
     align-items: center;
@@ -282,6 +289,7 @@ button:hover {
     gap: 8px;
 }
 
+/* Columns: W/D/L badge etc */
 .match-row {
     display: grid;
     grid-template-columns: auto 100px 1fr auto 1fr 160px;
@@ -326,6 +334,7 @@ button:hover {
     color: #64748b;
 }
 
+/* Head-to-head comparison page */
 .compare-selector {
     display: flex;
     flex-wrap: wrap;
@@ -380,6 +389,7 @@ button:hover {
     color: #0284c7;
 }
 
+/* Dossier extras, side-by-side comparison columns */
 .mini-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
