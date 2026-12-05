@@ -217,7 +217,7 @@ button:hover {
     margin-top: 10px;
 }
 
-/* Badges, tags & notes */
+/* Badges, tags, notes */
 .pill {
     display: inline-block;
     background-color: #e0f2fe;
@@ -270,7 +270,7 @@ button:hover {
     text-decoration: none;
 }
 
-/* Team dossier, match history list */
+/* Team folder, match history list */
 .detail-header {
     display: flex;
     align-items: center;
@@ -389,7 +389,7 @@ button:hover {
     color: #0284c7;
 }
 
-/* Dossier extras, side-by-side comparison columns */
+/* folder extras, side-by-side comparison columns */
 .mini-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
